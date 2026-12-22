@@ -11,6 +11,12 @@ Accept: application/json
 
 ###
 
+# Seat map: status is available, reserved or sold
+GET {{Catalogo.Api_HostAddress}}/events/<eventId>/seats
+Accept: application/json
+
+###
+
 GET {{Catalogo.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 

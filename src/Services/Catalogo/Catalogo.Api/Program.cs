@@ -13,6 +13,7 @@ builder.Services.AddSingleton(NpgsqlDataSource.Create(builder.Configuration.GetC
 builder.Services.AddTransient<CatalogSeeder>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<EventReader>();
+builder.Services.AddSingleton<SeatMapReader>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

@@ -19,7 +19,28 @@ public static class EventEndpoints
             .Produces<EventPageResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
+        routes.MapGet("/events/{eventId:guid}/seats", GetSeatMap)
+            .WithName("GetSeatMap")
+            .WithSummary("Shows the seat map of an event")
+            .WithDescription(
+                "Returns every seat of the event with its status: 'available', 'reserved' or 'sold'. " +
+                "The status is read straight from the database on every call, so a new reservation shows up right away.")
+            .Produces<SeatMapResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         return routes;
+    }
+
+    private static async Task<IResult> GetSeatMap(
+        Guid eventId,
+        SeatMapReader seatMapReader,
+        CancellationToken cancellationToken)
+    {
+        var seats = await seatMapReader.GetSeatsAsync(eventId, cancellationToken);
+        if (seats is null)
+            return Results.Problem("Event not found.", statusCode: StatusCodes.Status404NotFound);
+
+        return Results.Ok(new SeatMapResponse(eventId, seats.Select(SeatResponse.From).ToList()));
     }
 
     private static async Task<IResult> ListUpcomingEvents(

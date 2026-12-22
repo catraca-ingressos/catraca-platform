@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/load-tests/">
+    <Project Path="load-tests/SeatLockSpike/SeatLockSpike.csproj" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/BuildingBlocks/BuildingBlocks.csproj" />

@@ -1,4 +1,5 @@
 @Reservas.Api_HostAddress = http://localhost:5178
+@BuyerToken = paste a token from load-tests/buyer-tokens.json
 
 GET {{Reservas.Api_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -7,5 +8,10 @@ Accept: application/json
 
 GET {{Reservas.Api_HostAddress}}/diagnostico/catalogo
 Accept: application/json
+
+###
+GET {{Reservas.Api_HostAddress}}/buyers/me
+Accept: application/json
+Authorization: Bearer {{BuyerToken}}
 
 ###

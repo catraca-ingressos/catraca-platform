@@ -15,6 +15,7 @@ namespace BuildingBlocks.Tests.Observabilidade;
 
 // Sobe dois servicos de verdade (Kestrel em portas livres) para que o contexto
 // do trace atravesse uma chamada HTTP real, como acontece entre Reservas e Catalogo.
+[Collection(HttpServersCollection.Name)]
 public class TraceDistribuidoTests
 {
     [Fact]

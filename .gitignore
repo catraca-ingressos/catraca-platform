@@ -426,3 +426,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Buyer tokens generated for load tests (load-tests/generate-buyer-tokens.cs)
+load-tests/buyer-tokens.json

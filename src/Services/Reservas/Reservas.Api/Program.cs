@@ -1,10 +1,13 @@
+using System.Security.Claims;
 using System.Text.Json;
 
+using BuildingBlocks.Authentication;
 using BuildingBlocks.Observabilidade;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservabilidade();
+builder.AddBuyerAuthentication();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -26,6 +29,14 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/buyers/me", (ClaimsPrincipal user) => Results.Ok(new { buyerId = user.GetBuyerId() }))
+    .WithName("GetCurrentBuyer")
+    .WithSummary("Returns the buyer identified by the token")
+    .RequireBuyer();
 
 // Diagnostico de trace distribuido: Reservas -> Catalogo deve aparecer como um unico trace.
 app.MapGet("/diagnostico/catalogo", async (IHttpClientFactory httpClientFactory, ILogger<Program> logger, CancellationToken ct) =>

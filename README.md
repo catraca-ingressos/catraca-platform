@@ -63,6 +63,28 @@ senha do Postgres. O ASP.NET Core nao le o `.env`. Se mudar a porta ou a senha l
 a conexao dos servicos com as variaveis acima. O `.env` nao e versionado, e as senhas do
 repositorio sao apenas de desenvolvimento local.
 
+### Autenticacao do comprador (desenvolvimento)
+
+Os endpoints de compra exigem um JWT (`Authorization: Bearer <token>`) assinado com uma
+chave de desenvolvimento (HS256). Sem token, ou com token invalido ou expirado, a resposta
+e `401`. O id do comprador vem do claim `sub`.
+
+A chave **nao fica no repositorio**: cada pessoa gera a sua e exporta como variavel de
+ambiente, a mesma para os servicos e para o script de tokens (minimo de 32 bytes).
+
+```bash
+export Authentication__DevelopmentSigningKey="$(openssl rand -base64 48)"
+```
+
+Para gerar tokens para o k6 (por padrao 10 mil tokens, validos por 24h):
+
+```bash
+dotnet run load-tests/generate-buyer-tokens.cs [quantidade] [arquivo] [horas]
+```
+
+O arquivo padrao e `load-tests/buyer-tokens.json` (ignorado pelo git), uma lista de
+`{ "buyerId": "...", "token": "..." }`. Para testar: `GET /buyers/me` no Reservas.
+
 ### Build e testes
 
 ```bash

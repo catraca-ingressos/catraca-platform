@@ -39,6 +39,38 @@ public sealed class PostgresFixture : IAsyncLifetime
         await command.ExecuteNonQueryAsync();
     }
 
+    public async Task<Guid[]> InsertSeatsAsync(Guid eventId, int count, string status = "available")
+    {
+        var sectorId = Guid.NewGuid();
+        await using (var sector = DataSource.CreateCommand(
+            "insert into sectors (id, event_id, name, price_in_cents) values (@id, @eventId, 'Premium', 10000)"))
+        {
+            sector.Parameters.AddWithValue("id", sectorId);
+            sector.Parameters.AddWithValue("eventId", eventId);
+            await sector.ExecuteNonQueryAsync();
+        }
+
+        var seatIds = Enumerable.Range(0, count).Select(_ => Guid.NewGuid()).ToArray();
+        await using var seats = DataSource.CreateCommand("""
+            insert into seats (id, sector_id, row, number, status)
+            select id, @sectorId, 'A', ordinality, @status
+            from unnest(@seatIds) with ordinality as seat(id, ordinality)
+            """);
+        seats.Parameters.AddWithValue("sectorId", sectorId);
+        seats.Parameters.AddWithValue("status", status);
+        seats.Parameters.AddWithValue("seatIds", seatIds);
+        await seats.ExecuteNonQueryAsync();
+        return seatIds;
+    }
+
+    public async Task SetSeatStatusAsync(Guid seatId, string status)
+    {
+        await using var command = DataSource.CreateCommand("update seats set status = @status where id = @id");
+        command.Parameters.AddWithValue("id", seatId);
+        command.Parameters.AddWithValue("status", status);
+        await command.ExecuteNonQueryAsync();
+    }
+
     private async Task ExecuteAsync(string sql)
     {
         await using var command = DataSource.CreateCommand(sql);

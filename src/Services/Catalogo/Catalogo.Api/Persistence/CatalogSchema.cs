@@ -21,7 +21,12 @@ public static class CatalogSchema
             sector_id uuid not null references sectors (id),
             row text not null,
             number integer not null,
+            status text not null default 'available' check (status in ('available', 'held', 'sold')),
+            reservation_id uuid null,
             unique (sector_id, row, number)
         );
+        alter table seats add column if not exists status text not null default 'available';
+        alter table seats add column if not exists reservation_id uuid null;
+        create index if not exists ix_sectors_event_id on sectors (event_id);
         """;
 }
